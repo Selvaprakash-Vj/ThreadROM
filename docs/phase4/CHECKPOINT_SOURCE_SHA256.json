@@ -1,0 +1,11 @@
+{
+  "scripts/threadrom_phase4_m5g_recover_atlas_inputs_v1_1.py": "efd29244896dcceeaf347f7d52d2058b1328ce82245019de21b9c9f5a85bb1fe",
+  "scripts/threadrom_phase4_m5h_cached_target_binding_v1_1.py": "0370c9b05b877a451539e2fbcd10875352a5e5478d5fdd7526ac91cde6c4bc91",
+  "scripts/threadrom_phase4_m5i_legacy_target_recovery_v1.py": "93c94eba21b15c39219a78da35b7659a62941259c0b9219dd1074f07d41a4ce7",
+  "scripts/threadrom_phase4_m5j_manifest_target_recovery_v1.py": "0f191d04243e8570b507144cf015a9c53025d14a6b0afe41a39e8b25b1ac7451",
+  "scripts/threadrom_phase4_m5k_final_target_recovery_v1.py": "afa7f9e1bc549845c0d633ca06b55305a80caf3dc55c358f86ce0816c4b0f510",
+  "scripts/threadrom_phase4_m5l_exploratory_rom_v1.py": "c5c7cc07f486151d4caebe4ea57175f701b33fb88c9908a0dac55378b012876b",
+  "scripts/threadrom_phase4_m5m_bounded_research_inference_v1.py": "0174cfcdd68c06bc5da45b1b6e32042b336e2d3683304f68443f6f2133a82ed8",
+  "scripts/threadrom_phase4_m5n_local_support_research_v1.py": "48270bf70a6e3359e553ec05a6074c5f198cc1429dc4d1a73d843453c4293009",
+  "scripts/threadrom_phase4_m5o_research_query_interface_v1.py": "e37b3e57b00e0c8608c36ee5ca50b9beff3c5382a7feabd7fcec2f1f8dc8fa79"
+}
