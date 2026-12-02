@@ -1,7 +1,6 @@
 ﻿from __future__ import annotations
 
 import os
-import ntpath
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -16,9 +15,9 @@ from threadrom.factory.production_doe_launch_fence import (
     MAXIMUM_CONCURRENT_CCX,
 )
 from threadrom.factory.windows_process_adjudication import (
-    FemProcessStatus,
     WindowsProcessSnapshot,
-    adjudicate_process_snapshots,
+    is_calculix_process,
+    matches_calculix_run,
     query_windows_processes,
 )
 
@@ -125,9 +124,7 @@ def claim_parallel_factory_slot(
         visible_ccx = sum(
             1
             for snapshot in snapshots
-            if ntpath.basename(
-                snapshot.executable_path or ""
-            ).lower().startswith("ccx")
+            if is_calculix_process(snapshot)
         )
 
         running_jobs = registry.list_jobs(
@@ -137,15 +134,11 @@ def claim_parallel_factory_slot(
         reserved_not_visible = 0
 
         for job in running_jobs:
-            adjudication = adjudicate_process_snapshots(
-                snapshots=snapshots,
-                run_id=job.run_id,
-                case_id=job.case_id,
-            )
-
-            if (
-                adjudication.status
-                is not FemProcessStatus.LIVE_MATCH
+            # A Python executor alone is not a visible solver. Keep its
+            # pre-spawn reservation occupied until the exact ccx run appears.
+            if not any(
+                matches_calculix_run(snapshot, job.run_id)
+                for snapshot in snapshots
             ):
                 reserved_not_visible += 1
 

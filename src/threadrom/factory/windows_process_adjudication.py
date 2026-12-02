@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import ntpath
 import os
 import re
 import shutil
@@ -28,6 +29,7 @@ class WindowsProcessSnapshot:
     parent_process_id: int
     executable_path: str | None
     command_line: str | None
+    process_name: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,6 +63,25 @@ def _contains_option_value(
     ) is not None
 
 
+def is_calculix_process(snapshot: WindowsProcessSnapshot) -> bool:
+    """Use the supported Windows solver name, not an arbitrary ccx prefix.
+
+    Win32_Process.Name is also available when ExecutablePath is hidden.
+    Count either exact name conservatively if the two fields disagree.
+    """
+    return any(
+        ntpath.basename(value or "").casefold() == "ccx.exe"
+        for value in (snapshot.executable_path, snapshot.process_name)
+    )
+
+
+def matches_calculix_run(snapshot: WindowsProcessSnapshot, run_id: str) -> bool:
+    """A visible solver for this exact run, not merely its Python executor."""
+    return is_calculix_process(snapshot) and _contains_option_value(
+        snapshot.command_line or "", "-i", run_id
+    )
+
+
 def adjudicate_process_snapshots(
     *,
     snapshots: tuple[WindowsProcessSnapshot, ...],
@@ -70,11 +91,14 @@ def adjudicate_process_snapshots(
     """Identify a live executor or CalculiX process for one run."""
 
     matching: list[int] = []
+    unknown_solver = False
 
     for snapshot in snapshots:
         command_line = snapshot.command_line
 
         if not command_line:
+            if is_calculix_process(snapshot):
+                unknown_solver = True
             continue
 
         lower = command_line.lower()
@@ -89,20 +113,7 @@ def adjudicate_process_snapshots(
             )
         )
 
-        executable_name = (
-            os.path.basename(
-                snapshot.executable_path or ""
-            ).lower()
-        )
-
-        solver_match = (
-            executable_name.startswith("ccx")
-            and _contains_option_value(
-                command_line,
-                "-i",
-                run_id,
-            )
-        )
+        solver_match = matches_calculix_run(snapshot, run_id)
 
         if executor_match or solver_match:
             matching.append(
@@ -119,6 +130,13 @@ def adjudicate_process_snapshots(
                 "Matching Production-DOE executor or CalculiX "
                 "process is still live."
             ),
+        )
+
+    if unknown_solver:
+        return FemProcessAdjudication(
+            status=FemProcessStatus.UNKNOWN,
+            matching_process_ids=(),
+            reason="A CalculiX process has no inspectable command line; recovery prohibited.",
         )
 
     return FemProcessAdjudication(
@@ -157,7 +175,7 @@ def query_windows_processes() -> tuple[
     command = (
         "$ErrorActionPreference='Stop'; "
         "$p=@(Get-CimInstance Win32_Process | "
-        "Select-Object ProcessId,ParentProcessId,"
+        "Select-Object ProcessId,ParentProcessId,Name,"
         "ExecutablePath,CommandLine); "
         "$p | ConvertTo-Json -Compress -Depth 3"
     )
@@ -185,7 +203,7 @@ def query_windows_processes() -> tuple[
     raw = completed.stdout.strip()
 
     if not raw:
-        return ()
+        raise RuntimeError("Empty Windows process table; process inspection incomplete.")
 
     payload = json.loads(raw)
 
@@ -195,9 +213,14 @@ def query_windows_processes() -> tuple[
         else [payload]
     )
 
+    if not rows:
+        raise RuntimeError("Empty Windows process table; process inspection incomplete.")
+
     snapshots = []
 
     for row in rows:
+        if not isinstance(row.get("Name"), str) or not row["Name"].strip():
+            raise RuntimeError("Windows process name unavailable; process inspection incomplete.")
         snapshots.append(
             WindowsProcessSnapshot(
                 process_id=int(
@@ -211,6 +234,7 @@ def query_windows_processes() -> tuple[
                     if row.get("ExecutablePath") is None
                     else str(row["ExecutablePath"])
                 ),
+                process_name=row["Name"],
                 command_line=(
                     None
                     if row.get("CommandLine") is None

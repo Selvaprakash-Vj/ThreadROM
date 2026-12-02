@@ -18,6 +18,7 @@ from threadrom.engineering_gateway import ATLAS, POLICY, GatewayDecision, _file,
 from threadrom.engineering_atlas_versions import _load_parent
 from threadrom.engineering_warm_start import CalibrationSource, WarmStartPreview, preview_warm_start
 from threadrom.engineering_preparation import MeshRecipe
+from threadrom.engineering_owner_evidence import OwnerEvidencePin, OwnerEvidenceResult, select_owner_pin, read_owner_evidence
 from threadrom.factory.rom_dataset_input_resolution import CANONICAL_DA04_FIELDS, _engineering_inputs_from_resolved
 from threadrom.materials.diversified_candidate_catalog import DIVERSIFIED_CANDIDATE_MATERIAL_CATALOG
 
@@ -55,6 +56,7 @@ class EngineeringRequestResult:
     preparation_authorized: bool = False
     training_authorized: bool = False
     production_prediction_authorized: bool = False
+    owner_evidence: OwnerEvidenceResult | None = None
 
 
 def _project(case):
@@ -142,7 +144,9 @@ def route_engineering_request(*,repo_root:Path,case:ThreadROMCase,expected_atlas
                               owner_authorizes_research_query:bool=False,recipe:MeshRecipe|None=None,
                               expected_mesh_atlas_sha256:str|None=None, execution_generation_id:str|None=None,
                               calibration_sources:tuple[CalibrationSource,...]=(),
-                              expected_predictor_policy_sha256:str|None=None) -> EngineeringRequestResult:
+                              expected_predictor_policy_sha256:str|None=None,
+                              owner_evidence_pins:tuple[OwnerEvidencePin,...]=(),
+                              owner_evidence_directory:Path|None=None) -> EngineeringRequestResult:
     """Respect explicit backend intent. Strict research is opt-in; FEM is preview only.
 
     Compatible anchor hashes restrict support, not the frozen training population.
@@ -150,19 +154,23 @@ def route_engineering_request(*,repo_root:Path,case:ThreadROMCase,expected_atlas
     """
     _require(isinstance(case,ThreadROMCase) and type(owner_authorizes_research_query) is bool,'Invalid request')
     _require(isinstance(case.analysis.calculation_mode,CalculationMode) and isinstance(case.analysis.fidelity,AnalysisFidelity),'Invalid analysis selection')
+    pin=select_owner_pin(owner_evidence_pins,case_sha256(case))
+    if pin is not None:
+        _require(owner_evidence_directory is not None and expected_successor_sha256 is not None,
+                 "Owner evidence requires explicit private directory and successor snapshot")
     root=Path(repo_root).resolve(strict=True)
     mode=case.analysis.calculation_mode
     if mode is CalculationMode.ANALYTICAL:
         return EngineeringRequestResult('ANALYTICAL_BACKEND_NOT_ROUTED',case_sha256(case))
     gateway=plan_fem_request(repo_root=root,case=case,expected_atlas_sha256=expected_atlas_sha256,
                              expected_policy_sha256=expected_policy_sha256,material_catalog=CATALOG)
-    research=None; warm=None; successor=None; lineage=[]
+    research=None; warm=None; successor=None; lineage=[]; owner_evidence=None
     def done(route):
         if gateway.route!='FEM_PREFLIGHT_BLOCKED':
             _require(_sha(_file(root,ATLAS))==expected_atlas_sha256 and _sha(_file(root,POLICY))==expected_policy_sha256,'Request authority changed')
         for rel,sha in lineage:
             _require(_sha(_file(root,rel))==sha,'Successor authority changed during request')
-        return EngineeringRequestResult(route,gateway.case_hash,gateway,research,warm,successor)
+        return EngineeringRequestResult(route,gateway.case_hash,gateway,research,warm,successor,owner_evidence=owner_evidence)
     if gateway.route not in (MISS,EXACT):
         return done(gateway.route)
     if expected_successor_sha256 is not None:
@@ -172,6 +180,13 @@ def route_engineering_request(*,repo_root:Path,case:ThreadROMCase,expected_atlas
         successor=expected_successor_sha256
         if gateway.route==MISS and any(r['case_hash']==gateway.case_hash for r in atlas['cases']):
             return done('SUCCESSOR_METADATA_REVIEW_REQUIRED')
+    # No bypass of original catalog/holdout vetoes or successor metadata review.
+    # Only the exact registered canonical case, not an inferred physical alias.
+    if pin is not None and gateway.route==MISS and mode in (CalculationMode.AUTO,CalculationMode.FEM) and case.analysis.fidelity is not AnalysisFidelity.CERTIFICATION:
+        if not owner_authorizes_research_query:
+            return done('OWNER_RESEARCH_EVIDENCE_AUTHORIZATION_REQUIRED')
+        owner_evidence=read_owner_evidence(root=root,case=case,directory=owner_evidence_directory,pin=pin)
+        return done('EXACT_OWNER_RESEARCH_EVIDENCE_NOT_NUMERICALLY_QUALIFIED')
     if mode is not CalculationMode.FEM and owner_authorizes_research_query and case.analysis.fidelity is not AnalysisFidelity.CERTIFICATION:
         research=_research(root,case,expected_atlas_sha256,expected_policy_sha256)
         if research.status!='ABSTAIN':
