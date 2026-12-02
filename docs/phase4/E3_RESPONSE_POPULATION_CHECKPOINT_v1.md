@@ -1,0 +1,7 @@
+# E3 response population research checkpoint
+
+Preserves the verified E3.01–E3.05 extraction source and both response reader versions. The files under `scripts/e3_recovery_v1` are frozen campaign-specific replay sources, not a generalized extraction CLI. Their original checkpoint and dependency pins are intentionally unchanged; do not invoke their live recovery modes at a different HEAD. The v1.1 reader is also retained byte-exact in `src/threadrom/engineering_response_history_v1_1.py` for runtime use; the old reader remains intact for historical replay.
+
+The population interface joins an externally pinned complete historical catalog to freshly cleared physical inputs and pre-existing geometry group identities. Histories remain correlated, and all checkpoints in one geometry group stay together in leave-one-group-out evaluation. The initial evaluation population is the 20 stronger-evidence historical cases; R01 is separately governed and excluded. No new model fit, formal admission, deployment or numerical qualification is authorized. Compact report lookup does not reread raw FEM files. Private catalogs, report files, target values, holdouts and raw FEM are excluded from this source checkpoint.
+
+The known catalog SHA256 is 9e1e71834847f9a6b7434b8a0c57bf0f2c53ad6de20f57f5e8a00ab5d1873189. Live verification is performed by `scripts/threadrom_e3_verify_population.py`, with the prior extraction checkpoint treated as provenance, not as the current HEAD. Future generalized extraction and multi-response model evaluation remain separate steps.
