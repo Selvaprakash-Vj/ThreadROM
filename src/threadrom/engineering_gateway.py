@@ -97,10 +97,41 @@ def plan_fem_request(
     never inferred from the current files. DA11 is called only on a registered
     exact match; no arbitrary candidate queries or protected outputs.
     """
+    return _plan_evidence_review(repo_root=repo_root, case=case,
+        expected_atlas_sha256=expected_atlas_sha256,
+        expected_policy_sha256=expected_policy_sha256,
+        material_catalog=material_catalog, target=PreflightTarget.FEM)
+
+
+def review_prediction_request(
+    *, repo_root: Path, case: ThreadROMCase,
+    expected_atlas_sha256: str, expected_policy_sha256: str,
+    material_catalog: MaterialCatalog = BASELINE_MATERIAL_CATALOG,
+) -> GatewayDecision:
+    """Physical resolution and read-only evidence review, independent of FEM.
+
+    This is not a prediction applicability decision or any execution authority.
+    The caller must enforce the response model's scope and support separately.
+    The original FEM route and all evidence/DA11 checks are retained.
+    """
+    return _plan_evidence_review(repo_root=repo_root, case=case,
+        expected_atlas_sha256=expected_atlas_sha256,
+        expected_policy_sha256=expected_policy_sha256,
+        material_catalog=material_catalog, target=PreflightTarget.RESOLUTION)
+
+
+def _plan_evidence_review(
+    *, repo_root: Path, case: ThreadROMCase,
+    expected_atlas_sha256: str, expected_policy_sha256: str,
+    material_catalog: MaterialCatalog, target: PreflightTarget,
+) -> GatewayDecision:
+    _require(target in (PreflightTarget.FEM, PreflightTarget.RESOLUTION),
+             "Unsupported evidence review target")
     _require(isinstance(case, ThreadROMCase), "Expected full ThreadROMCase")
-    report = preflight_case(case, PreflightTarget.FEM, material_catalog=material_catalog)
+    report = preflight_case(case, target, material_catalog=material_catalog)
     if not report.can_proceed:
-        return GatewayDecision("FEM_PREFLIGHT_BLOCKED", report.case_hash,
+        return GatewayDecision("FEM_PREFLIGHT_BLOCKED" if target is PreflightTarget.FEM
+                               else "RESOLUTION_PREFLIGHT_BLOCKED", report.case_hash,
                                findings=tuple(f.code.value for f in report.blocking_findings))
     resolved = resolve_case(case, material_catalog=material_catalog)
     identity = resolved.case_hash
