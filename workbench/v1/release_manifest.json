@@ -1,0 +1,14 @@
+{
+  "files": {
+    "Launch-Workbench.ps1": "c283c6e1e52e6223650b981cfa65832aba2c96d68e210fcf29a3723f2809f23f",
+    "README.txt": "4c94de0b04876698b061970f48eff45771e60ec77aff29be56f63bd66b305676",
+    "START_HERE.txt": "16cd57a1f40d052ea47fbaec61c86189fc020363c410b7f7859cdc427112ec34",
+    "export_spatial.py": "27527c9cd1d87415ccff8b413ca7973accfbad8285f742a3e40f2bddf3edd91e",
+    "index.html": "b244977ceb3f0b6c12503f3fecc973a9659dd111af6be35bf08d60abb57e60b5",
+    "release_check.py": "724a84ab9576d0c573406cb686d6221deb26ea198499b7dabfb008740e1fde9e",
+    "rom_bridge.py": "8714d23b6401636067bdc8f1b1b7b725862bbdb5f6314b906b687cba6fd1edcd",
+    "spatial.py": "6c9d11d00029cd93d49837b290d830235122cf44058a39db826ac4dc1112a13d",
+    "workbench.py": "af91b50f1775b4895f29d6eaab12be1ca5b56fce64b8e9bfc8fc55b21e9ddfeb"
+  },
+  "version": "W7.1"
+}

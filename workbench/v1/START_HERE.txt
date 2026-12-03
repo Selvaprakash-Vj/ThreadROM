@@ -1,0 +1,34 @@
+THREADROM W7.1 | OFFLINE RESEARCH RELEASE CANDIDATE
+=================================================
+
+1. Extract the verified ZIP to a new directory outside D:\ThreadROM.
+2. In a separate PowerShell window, cd to that directory.
+3. Run .\Launch-Workbench.ps1 (subject to your local PowerShell script policy).
+   This explicitly authorizes use of the existing private offline snapshot.
+   It verifies release files and all 20 cases before launching localhost:8780.
+   No files are deleted and no existing process is stopped.
+4. Open Quick guide in the header. Configure, assess, explore, report.
+5. Close only the Workbench terminal (Ctrl+C) when finished.
+
+Diagnostics only: .\Launch-Workbench.ps1 -CheckOnly
+Alternative port: .\Launch-Workbench.ps1 -Port 8781
+No browser launch: .\Launch-Workbench.ps1 -NoBrowser
+If local script execution policy blocks the launcher, do not weaken that policy;
+use the direct Python commands in the release message or README.
+
+WHAT THE CHECK MEASURES
+Package file digests, pinned snapshot, 20 canonical cases, 192 response series
+per case, 20 normalized checkpoints, units/finite values, exact-match and
+permission boundaries, deterministic replay, 60 warmed offline provider queries.
+P50/P95/max are nearest-rank provider-only latencies, excluding startup, HTTP,
+browser and live ROM. They are NOT scientific accuracy or connected-ROM metrics.
+
+KNOWN LIMITATIONS
+W7.1 is an offline application release candidate, not final scientific release.
+Nominal geometry is not production CAD; clearance is not ISO-class based.
+Historical FEM statistics are not spatial fields. Real spatial export and live
+ROM activation require the terminal R02 state and separate owner authorization.
+The existing report is adequate for testing; formatting refinement is deferred.
+The snapshot is not embedded in this ZIP. Existing private snapshot is required.
+No solver, repository edits, training, formal dataset admission or promotion.
+See README.txt for prior capabilities and explicit connected/field instructions.
