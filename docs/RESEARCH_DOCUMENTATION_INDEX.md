@@ -17,6 +17,21 @@ Updated: 5 December 2026. This collection accompanies the engineering source and
 
 These chapters are adapted from the 4 December 2026 private Volume II source-snapshot review. Private case details, exact pilot fingerprints and owner-specific operating instructions are not included. They are historical implementation references, not a new full source audit. The 5 December release status governs the current product boundary.
 
+## Developer reference — Volume III
+
+- [Software architecture and developer reference](developer-reference/Volume_III_Software_Architecture.md)
+- [API and data contracts](developer-reference/Volume_III_API_and_Data_Contracts.md)
+
+## User and researcher guides — Volume IV
+
+- [Getting started](getting-started/Volume_IV_Getting_Started.md)
+- [Researcher guide](researcher-guide/Volume_IV_Researcher_Guide.md)
+
+## Verification and validation — Volume V
+
+- [Verification and validation status](verification-validation/Volume_V_Verification_and_Validation.md)
+- [Documentation organization and maintenance](DOCUMENTATION_MAINTENANCE.md)
+
 ## Existing repository references
 
 - [Architecture and interfaces](ARCHITECTURE_AND_INTERFACES.md)
@@ -25,4 +40,4 @@ These chapters are adapted from the 4 December 2026 private Volume II source-sna
 - [Operating runbook](OPERATING_RUNBOOK.md)
 - [Repository atlas](THREADROM_REPOSITORY_ATLAS.md)
 
-Historical records remain in their original locations. The private development history, detailed developer and operating guides, source traceability records, evidence registers and unpublished manuscript require separate publication review. This index does not replace any machine-readable authority.
+Historical records remain in their original locations. The private development history, detailed operating guides, full source traceability records, evidence registers and unpublished manuscript require separate publication review. This index does not replace any machine-readable authority.
