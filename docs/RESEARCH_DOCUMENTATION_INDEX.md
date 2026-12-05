@@ -9,6 +9,10 @@ Updated: 5 December 2026. This collection accompanies the engineering source and
 - [Research technical overview](RESEARCH_TECHNICAL_OVERVIEW.md)
 - [Glossary and notation](GLOSSARY.md)
 
+## Development history — Volume I
+
+- [Development history and historical record index](DEVELOPMENT_HISTORY.md) — chronological synthesis and original records, retained in place.
+
 ## Engineering reference — Volume II
 
 - [Engineering and scientific reference](engineering-reference/Volume_II_Engineering_and_Scientific_Reference.md) — units, basic metric threads, compliance, joint equilibrium and analytical thread distribution.
@@ -40,4 +44,4 @@ These chapters are adapted from the 4 December 2026 private Volume II source-sna
 - [Operating runbook](OPERATING_RUNBOOK.md)
 - [Repository atlas](THREADROM_REPOSITORY_ATLAS.md)
 
-Historical records remain in their original locations. The private development history, detailed operating guides, full source traceability records, evidence registers and unpublished manuscript require separate publication review. This index does not replace any machine-readable authority.
+Historical records remain in their original locations. The full private development history, detailed operating guides, full source traceability records, evidence registers and unpublished manuscript require separate publication review. This index does not replace any machine-readable authority.
